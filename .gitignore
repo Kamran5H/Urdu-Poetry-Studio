@@ -1,0 +1,20 @@
+# OS and temporary files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# IDE and agent scratchpads
+.claude/
+.idea/
+.vscode/
+*.swp
+*.tmp
+
+# Logs
+*.log
+npm-debug.log*
+
+# Node modules
+node_modules/

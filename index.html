@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poetry & Quote Studio</title>
+
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+  <!-- All fonts are bundled in assets/fonts — works fully offline -->
+  <link rel="stylesheet" href="src/css/fonts.css" />
+  <link rel="stylesheet" href="src/css/3d-materials.css" />
+  <link rel="stylesheet" href="src/css/studio.css" />
+</head>
+<body>
+
+  <div class="studio-app-container">
+
+    <!-- TOP BAR -->
+    <header class="studio-topbar">
+      <div class="topbar-left">
+        <div class="studio-logo-badge">
+          <svg class="logo-crest" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="url(#crestGoldGrad)"/>
+            <path d="M20 7L24 16H34L26 22L29 31L20 25L11 31L14 22L6 16H16L20 7Z" fill="#141923"/>
+            <defs>
+              <linearGradient id="crestGoldGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFF0B2"/>
+                <stop offset="0.5" stop-color="#D4AF37"/>
+                <stop offset="1" stop-color="#8C6813"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="logo-title-group">
+            <span class="logo-main-text">Poetry &amp; Quote Studio</span>
+            <span class="logo-sub-badge">4K EXPORT</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <button class="format-btn active" data-lang="ur" onclick="window.studioApp.setLanguage('ur')">اردو</button>
+        <button class="format-btn" data-lang="en" onclick="window.studioApp.setLanguage('en')">English</button>
+        <span class="topbar-divider"></span>
+        <button class="format-btn active" data-format="square" onclick="window.studioApp.switchFormat('square')">1:1 Post</button>
+        <button class="format-btn" data-format="story" onclick="window.studioApp.switchFormat('story')">9:16 Story</button>
+        <span class="topbar-divider"></span>
+        <button class="btn-topbar-icon" id="btn-undo" title="Undo (Ctrl+Z)" onclick="window.studioApp.undo()">↩</button>
+        <button class="btn-topbar-icon" id="btn-redo" title="Redo (Ctrl+Y)" onclick="window.studioApp.redo()">↪</button>
+        <select class="studio-input topbar-inspiration-select" id="select-inspiration" onchange="window.studioApp.loadInspiration(this.value)">
+          <option value="">📜 Masterpieces &amp; Ash'aar...</option>
+        </select>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn-pill btn-secondary" id="btn-copy-clipboard" title="Copy 4K Image directly to Clipboard (Ctrl+C)">📋 Copy 4K</button>
+        <button class="btn-pill btn-secondary" id="btn-export-jpg">Export JPG</button>
+        <button class="btn-pill btn-gold" id="btn-export-png">Export 4K PNG</button>
+        <button class="btn-topbar-icon btn-help-circle" title="Keyboard Shortcuts (?)" onclick="window.studioApp.toggleShortcutsModal(true)">?</button>
+      </div>
+    </header>
+
+    <main class="studio-body">
+
+      <!-- LEFT: BACKGROUNDS -->
+      <aside class="pane-templates">
+        <div class="pane-header">
+          <div class="pane-title"><span>Backgrounds</span></div>
+          <span class="template-counter" id="template-count-badge"></span>
+        </div>
+
+        <div class="custom-bg-upload-box">
+          <input type="file" id="inp-custom-bg" accept="image/*" style="display:none" onchange="window.studioApp.handleCustomBgUpload(event)" />
+          <button class="btn-upload-custom-bg" onclick="document.getElementById('inp-custom-bg').click()">
+            <span class="upload-icon">📷</span>
+            <span>Upload Custom Photo</span>
+          </button>
+        </div>
+
+        <div class="category-filter-chips">
+          <button class="chip-btn active" onclick="window.studioApp.setCategory('all', this)">All</button>
+          <button class="chip-btn" id="chip-custom" style="display:none;" onclick="window.studioApp.setCategory('custom', this)">📁 Custom</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('natural', this)">🍃 Natural</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('paper', this)">📜 Wasli &amp; Paper</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('mountains', this)">🏔️ Mountains</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('greenery', this)">🌲 Greenery</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('sunsets', this)">🌅 Sunsets &amp; Dawn</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('night', this)">🌙 Night &amp; Moon</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('minimal', this)">Minimal</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('cute', this)">Pastel</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('gardens', this)">Gardens</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('architecture', this)">Architecture</button>
+          <button class="chip-btn" onclick="window.studioApp.setCategory('libraries', this)">Libraries</button>
+        </div>
+
+        <div class="template-grid-scroll" id="template-grid"></div>
+      </aside>
+
+      <!-- CENTER: LIVE PREVIEW -->
+      <section class="pane-viewport" id="viewport-pane">
+        <div class="preview-stage-wrapper format-square" id="preview-stage">
+          <div class="stage-bg-layer" id="stage-bg"></div>
+          <div class="stage-vignette-overlay" id="stage-vignette"></div>
+          <div class="stage-snap-guide snap-v" id="snap-guide-v"></div>
+          <div class="stage-snap-guide snap-h" id="snap-guide-h"></div>
+          <div class="stage-content-layer" id="stage-content-layer">
+            <div class="stage-text-scrim" id="stage-text-scrim"></div>
+            <div class="stage-poetry-wrapper backing-pure" id="stage-poetry-wrapper"></div>
+          </div>
+        </div>
+
+        <div class="viewport-controls-floating">
+          <button class="zoom-btn" onclick="window.studioApp.setZoom(-0.15)" title="Zoom out">−</button>
+          <span class="zoom-label" id="zoom-percentage">100%</span>
+          <button class="zoom-btn" onclick="window.studioApp.setZoom(0.15)" title="Zoom in">+</button>
+          <button class="zoom-btn" onclick="window.studioApp.setZoom('fit')" title="Reset" style="font-size:0.75rem; width:auto; padding:0 6px;">Fit</button>
+        </div>
+      </section>
+
+      <!-- RIGHT: CONTROLS -->
+      <aside class="pane-control-deck">
+        <!-- ELEMENT INSPECTOR & DRAG SELECTION BAR -->
+        <div class="deck-element-selector-bar">
+          <div class="selector-row">
+            <span class="selector-icon">✦</span>
+            <span class="selector-label">Target:</span>
+            <select id="select-active-element" class="studio-input selector-dropdown" onchange="window.studioApp.onElementDropdownChange(this.value)">
+              <option value="all">Entire Post (All Lines)</option>
+            </select>
+          </div>
+          <div class="selector-quick-actions">
+            <button class="btn-mini" id="btn-center-h" title="Center selected horizontally" onclick="window.studioApp.centerSelectedHorizontal()">Center X</button>
+            <button class="btn-mini" id="btn-center-v" title="Center selected vertically" onclick="window.studioApp.centerSelectedVertical()">Center Y</button>
+            <button class="btn-mini" id="btn-apply-style-all" title="Apply the current element's font and style to all lines" onclick="window.studioApp.applySelectedStyleToAll()">Apply to All</button>
+            <button class="btn-mini" id="btn-reset-pos" title="Reset position of selected element to center stack" onclick="window.studioApp.resetSelectedPosition()">Reset Pos</button>
+            <button class="btn-mini" id="btn-reset-all-pos" title="Reset all lines, poet and signature to default centered layout" onclick="window.studioApp.resetAllPositions()">Reset All</button>
+          </div>
+        </div>
+
+        <nav class="deck-tabs">
+          <button class="deck-tab-btn active" onclick="window.studioApp.switchDeckTab('text', this)" id="tab-btn-text">Text</button>
+          <button class="deck-tab-btn" onclick="window.studioApp.switchDeckTab('font', this)" id="tab-btn-font">Font</button>
+          <button class="deck-tab-btn" onclick="window.studioApp.switchDeckTab('style', this)" id="tab-btn-style">Colour &amp; Style</button>
+          <button class="deck-tab-btn" onclick="window.studioApp.switchDeckTab('signature', this)" id="tab-btn-signature">Signature</button>
+        </nav>
+
+        <div class="deck-content-scroll">
+
+          <!-- TAB: TEXT -->
+          <div class="control-panel-tab active" id="deck-tab-text">
+            <div class="active-element-badge" id="active-element-badge-text">
+              <span>Editing: <strong id="badge-target-name-text">Entire Post</strong></span>
+              <span class="badge-hint">Click any line on post to drag</span>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="poetic-flourishes-bar" title="Click to insert calligraphy symbol or diacritic at cursor">
+                <span class="flourish-label">Glyphs:</span>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('؏')" title="Misra mark (؏)">؏</button>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('ؔ')" title="Takhallus pen-name seal (ؔ)">ؔ</button>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('؁')" title="Sanah year mark (؁)">؁</button>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('﷽')" title="Bismillah (﷽)">﷽</button>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('۝')" title="Verse stop (۝)">۝</button>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('—')" title="Em-dash (—)">—</button>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('❦')" title="Floral ornament (❦)">❦</button>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('✦')" title="Gilded star (✦)">✦</button>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('🪶')" title="Quill feather (🪶)">🪶</button>
+                <button type="button" class="btn-glyph" onclick="window.studioApp.insertGlyph('❊')" title="Rosette flourish (❊)">❊</button>
+              </div>
+
+              <label class="ctrl-label"><span>Poetry or quote</span></label>
+              <textarea id="inp-raw-poetry" class="studio-input" style="height:130px; resize:vertical; font-size:1.05rem; line-height:1.7;"></textarea>
+              <div class="ctrl-sublabel">One line per row. Press Enter for a new line. Click &amp; drag any line on post!</div>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span>Poet / author (optional)</span></label>
+              <input type="text" class="studio-input" id="inp-poetry-poet" />
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span>Text alignment</span></label>
+              <div class="alignment-btn-group">
+                <button type="button" class="btn-pill btn-secondary align-btn" data-align="left" onclick="window.studioApp.setTextAlign('left')">Left</button>
+                <button type="button" class="btn-pill btn-secondary align-btn active-mode-btn" data-align="center" onclick="window.studioApp.setTextAlign('center')">Center</button>
+                <button type="button" class="btn-pill btn-secondary align-btn" data-align="right" onclick="window.studioApp.setTextAlign('right')">Right</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group" style="border-top:1px solid var(--border-subtle); padding-top:12px;">
+              <label class="ctrl-label">
+                <span>Text size (<span id="label-size-target">All lines</span>)</span>
+                <span class="range-val" id="slider-fontsize-val">28px</span>
+              </label>
+              <div class="slider-row">
+                <input type="range" class="studio-range" id="slider-fontsize" min="14" max="56" step="1" value="28" />
+              </div>
+              <div class="ctrl-sublabel">Long lines shrink automatically so they never wrap.</div>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label">
+                <span>Move text up / down</span>
+                <span class="range-val" id="slider-nudge-val">0px</span>
+              </label>
+              <div class="slider-row">
+                <input type="range" class="studio-range" id="slider-nudge" min="-140" max="140" step="4" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: FONT -->
+          <div class="control-panel-tab" id="deck-tab-font">
+            <div class="active-element-badge" id="active-element-badge-font">
+              <span>Editing: <strong id="badge-target-name-font">Entire Post</strong></span>
+              <button class="btn-mini" onclick="window.studioApp.applySelectedStyleToAll()" style="flex:none; padding:2px 8px;" title="Apply this font to all lines">Apply font to all</button>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span id="font-select-label">Font Family</span></label>
+              <select class="studio-input" id="select-font-family" style="cursor:pointer;"></select>
+              <div class="ctrl-sublabel">Select any line to style it individually, or choose Entire Post for all.</div>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span>Weight</span></label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <button class="btn-pill btn-secondary weight-btn active-mode-btn" id="btn-weight-normal" style="justify-content:center; font-size:0.78rem;">Regular</button>
+                <button class="btn-pill btn-secondary weight-btn" id="btn-weight-bold" style="justify-content:center; font-size:0.78rem;">Bold</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label">
+                <span>Line height</span>
+                <span class="range-val" id="slider-lineheight-val">2.05</span>
+              </label>
+              <div class="slider-row">
+                <input type="range" class="studio-range" id="slider-lineheight" min="1.2" max="2.6" step="0.05" value="2.05" />
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label">
+                <span>Gap between lines</span>
+                <span class="range-val" id="slider-gap-val">10px</span>
+              </label>
+              <div class="slider-row">
+                <input type="range" class="studio-range" id="slider-gap" min="0" max="30" step="2" value="10" />
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: COLOUR & STYLE -->
+          <div class="control-panel-tab" id="deck-tab-style">
+            <div class="active-element-badge" id="active-element-badge-style">
+              <span>Editing: <strong id="badge-target-name-style">Entire Post</strong></span>
+              <button class="btn-mini" onclick="window.studioApp.applySelectedStyleToAll()" style="flex:none; padding:2px 8px;" title="Apply this finish to all lines">Apply finish to all</button>
+            </div>
+
+            <div class="ctrl-group">
+              <button class="btn-pill btn-gold" id="btn-auto-legibility" style="width:100%; justify-content:center; font-size:0.8rem;">Best colour for this background</button>
+              <div class="ctrl-sublabel">Reads the background brightness and picks the most readable text colour and shadow.</div>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span>Text colour &amp; 3D finish</span></label>
+              <div class="material-swatches-grid">
+                <button class="material-swatch-btn" data-material="flat-white" onclick="window.studioApp.switchMaterial('flat-white')">
+                  <div class="swatch-color-orb" style="background:#FFFFFF; border:1px solid rgba(255,255,255,0.3);"></div><span>White</span>
+                </button>
+                <button class="material-swatch-btn" data-material="flat-ink" onclick="window.studioApp.switchMaterial('flat-ink')">
+                  <div class="swatch-color-orb" style="background:#EDE4CE; border:2px solid #1C1917;"></div><span>Ink</span>
+                </button>
+                <button class="material-swatch-btn" data-material="gold-24k" onclick="window.studioApp.switchMaterial('gold-24k')">
+                  <div class="swatch-color-orb" style="background:linear-gradient(135deg, #FFF0B2, #D4AF37, #7A5F14);"></div><span>3D Gold</span>
+                </button>
+                <button class="material-swatch-btn" data-material="platinum-silver" onclick="window.studioApp.switchMaterial('platinum-silver')">
+                  <div class="swatch-color-orb" style="background:linear-gradient(135deg, #FFFFFF, #818CF8, #312E81);"></div><span>3D Silver</span>
+                </button>
+                <button class="material-swatch-btn" data-material="celestial-glow" onclick="window.studioApp.switchMaterial('celestial-glow')">
+                  <div class="swatch-color-orb" style="background:linear-gradient(135deg, #FFFFFF, #FEF08A, #FDE047, #A16207); box-shadow: 0 0 8px rgba(253,224,71,0.5);"></div><span>3D Celestial</span>
+                </button>
+                <button class="material-swatch-btn" data-material="sapphire-glow" onclick="window.studioApp.switchMaterial('sapphire-glow')">
+                  <div class="swatch-color-orb" style="background:linear-gradient(135deg, #FFFFFF, #93C5FD, #2563EB, #1E3A8A);"></div><span>3D Sapphire</span>
+                </button>
+                <button class="material-swatch-btn" data-material="sunset-amber" onclick="window.studioApp.switchMaterial('sunset-amber')">
+                  <div class="swatch-color-orb" style="background:linear-gradient(135deg, #FFFFFF, #FED7AA, #EA580C, #7C2D12);"></div><span>3D Amber</span>
+                </button>
+                <button class="material-swatch-btn" data-material="emerald-gold" onclick="window.studioApp.switchMaterial('emerald-gold')">
+                  <div class="swatch-color-orb" style="background:linear-gradient(135deg, #A7F3D0, #10B981, #D4AF37, #064E3B);"></div><span>3D Emerald</span>
+                </button>
+                <button class="material-swatch-btn" data-material="rose-velvet" onclick="window.studioApp.switchMaterial('rose-velvet')">
+                  <div class="swatch-color-orb" style="background:linear-gradient(135deg, #FECDD3, #E11D48, #4C0519);"></div><span>3D Rose</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="ctrl-group" style="border-top:1px solid var(--border-subtle); padding-top:12px;">
+              <label class="ctrl-label"><span>Text backing &amp; card box</span></label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <button class="btn-pill btn-secondary" id="btn-plate-pure" onclick="window.studioApp.setBackingStyle('pure')" style="font-size:0.75rem; padding:7px 4px; justify-content:center;">None</button>
+                <button class="btn-pill btn-secondary" id="btn-plate-parchment" onclick="window.studioApp.setBackingStyle('parchment')" style="font-size:0.75rem; padding:7px 4px; justify-content:center;">Wasli paper</button>
+                <button class="btn-pill btn-secondary" id="btn-plate-minimal-card" onclick="window.studioApp.setBackingStyle('minimal-card')" style="font-size:0.75rem; padding:7px 4px; justify-content:center;">Minimal card</button>
+                <button class="btn-pill btn-secondary" id="btn-plate-glass" onclick="window.studioApp.setBackingStyle('glass')" style="font-size:0.75rem; padding:7px 4px; justify-content:center;">Glass panel</button>
+                <button class="btn-pill btn-secondary" id="btn-plate-vellum" onclick="window.studioApp.setBackingStyle('vellum')" style="font-size:0.75rem; padding:7px 4px; justify-content:center;">Gold vellum</button>
+                <button class="btn-pill btn-secondary" id="btn-plate-niche" onclick="window.studioApp.setBackingStyle('niche')" style="font-size:0.75rem; padding:7px 4px; justify-content:center;">Mughal arch</button>
+                <button class="btn-pill btn-secondary" id="btn-plate-tablets" onclick="window.studioApp.setBackingStyle('tablets')" style="font-size:0.75rem; padding:7px 4px; justify-content:center;">Stone tablet</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group" id="ctrl-group-backing-width">
+              <label class="ctrl-label">
+                <span>Box card width</span>
+                <span class="range-val" id="slider-backing-width-val">90%</span>
+              </label>
+              <div class="slider-row">
+                <input type="range" class="studio-range" id="slider-backing-width" min="60" max="98" step="2" value="90" />
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label">
+                <span>Shadow behind text</span>
+                <span class="range-val" id="slider-scrim-val">0</span>
+              </label>
+              <div class="slider-row">
+                <input type="range" class="studio-range" id="slider-scrim" min="0" max="0.65" step="0.05" value="0" />
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-label">
+                <span>Darken edges</span>
+                <span class="range-val" id="slider-vignette-val">0</span>
+              </label>
+              <div class="slider-row">
+                <input type="range" class="studio-range" id="slider-vignette" min="0" max="0.8" step="0.05" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: SIGNATURE -->
+          <div class="control-panel-tab" id="deck-tab-signature">
+            <div class="ctrl-group">
+              <div class="toggle-switch-row">
+                <label class="toggle-switch-label" for="toggle-signature">Show signature</label>
+                <input type="checkbox" id="toggle-signature" class="toggle-checkbox" />
+              </div>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span>Signature text</span></label>
+              <input type="text" class="studio-input" id="input-signature" placeholder="e.g. your name or page handle" />
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- KEYBOARD SHORTCUTS & HELP MODAL -->
+    <div class="modal-overlay" id="shortcuts-modal" onclick="if(event.target===this) window.studioApp.toggleShortcutsModal(false)">
+      <div class="modal-card modal-shortcuts-card">
+        <div class="modal-header-row">
+          <h3 class="modal-title">⌨️ Studio Shortcuts</h3>
+          <button class="btn-close-modal" onclick="window.studioApp.toggleShortcutsModal(false)">✕</button>
+        </div>
+        <div class="shortcuts-grid">
+          <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>Enter</kbd><span>Export 4K PNG</span></div>
+          <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>C</kbd><span>Copy 4K to Clipboard</span></div>
+          <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>Z</kbd><span>Undo last change</span></div>
+          <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>Y</kbd><span>Redo last change</span></div>
+          <div class="shortcut-item"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd><span>Fine nudge (0.5%)</span></div>
+          <div class="shortcut-item"><kbd>Shift</kbd> + <kbd>Arrows</kbd><span>Fast nudge (2.5%)</span></div>
+          <div class="shortcut-item"><kbd>+</kbd> / <kbd>-</kbd><span>Scale selected font</span></div>
+          <div class="shortcut-item"><kbd>Esc</kbd><span>Select Entire Post</span></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-pill btn-gold" onclick="window.studioApp.toggleShortcutsModal(false)">Got It</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+  </div>
+
+  <script src="src/js/fonts.js"></script>
+  <script src="src/js/templates.js"></script>
+  <script src="src/js/inspiration.js"></script>
+  <script src="src/js/editor.js"></script>
+  <script src="src/js/exporter.js"></script>
+  <script src="src/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+/* ==========================================================================
+   URDU 3D POST STUDIO — 3D PHYSICAL MATERIAL SHADERS & TYPOGRAPHY ENGINE
+   ========================================================================== */
+
+/* --- Font Declarations --- */
+@font-face {
+  font-family: 'Gulzar';
+  src: url('../../assets/fonts/Gulzar.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Base Nastaliq Typography with Zero Diacritics Clipping */
+.urdu-nastaliq {
+  direction: rtl;
+  text-align: center;
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 2.15;
+  padding: 0.25em 0.5em;
+  overflow: visible;
+  font-synthesis: none;
+}
+
+/* ==========================================================================
+   MATERIAL 1: CRISP PURE WHITE (Minimal Quote Cards & Clean Contrast)
+   ========================================================================== */
+.material-flat-white {
+  color: #FFFFFF;
+  background: none;
+  -webkit-background-clip: initial;
+  -webkit-text-fill-color: #FFFFFF;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65)) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  display: inline-block;
+}
+
+/* ==========================================================================
+   MATERIAL 2: CHARCOAL INK (Pastel & Light Ivory Paper)
+   ========================================================================== */
+.material-flat-ink {
+  color: #1C1917;
+  background: none;
+  -webkit-background-clip: initial;
+  -webkit-text-fill-color: #1C1917;
+  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.45));
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+  display: inline-block;
+}
+
+/* ==========================================================================
+   MATERIAL 3: 24K MOLTEN GOLD (Imperial Masterpiece)
+   ========================================================================== */
+.material-gold-24k {
+  color: #FFF2B2;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF4C2 20%, #F5D77F 45%, #D4AF37 68%, #A88628 85%, #6B4E0A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 1px rgba(255, 255, 255, 0.55))
+          drop-shadow(0 4px 6px rgba(168, 134, 40, 0.8))
+          drop-shadow(0 8px 14px rgba(78, 59, 10, 0.88))
+          drop-shadow(0 16px 28px rgba(0, 0, 0, 0.95));
+  text-shadow: 0 0 32px rgba(255, 215, 0, 0.55);
+  display: inline-block;
+}
+
+/* ==========================================================================
+   MATERIAL 4: PLATINUM & STERLING SILVER (Chilled Metallic Lustre)
+   ========================================================================== */
+.material-platinum-silver {
+  color: #E0E7FF;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E0E7FF 25%, #C7D2FE 50%, #818CF8 75%, #3730A3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(255, 255, 255, 0.85))
+          drop-shadow(0 4px 8px rgba(99, 102, 241, 0.75))
+          drop-shadow(0 8px 16px rgba(30, 27, 75, 0.9))
+          drop-shadow(0 16px 30px rgba(0, 0, 0, 0.95));
+  text-shadow: 0 0 35px rgba(129, 140, 248, 0.6);
+  display: inline-block;
+}
+
+/* ==========================================================================
+   MATERIAL 5: CELESTIAL GOLDEN MOONLIGHT (Radiant Moonlight & Starlight Aura)
+   ========================================================================== */
+.material-celestial-glow {
+  color: #FEF9C3;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FEF08A 25%, #FDE047 50%, #EAB308 75%, #854D0E 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9))
+          drop-shadow(0 2px 4px rgba(234, 179, 8, 0.8))
+          drop-shadow(0 6px 14px rgba(133, 77, 14, 0.9))
+          drop-shadow(0 12px 24px rgba(0, 0, 0, 0.95));
+  text-shadow: 0 0 40px rgba(253, 224, 71, 0.75);
+  display: inline-block;
+}
+
+/* ==========================================================================
+   MATERIAL 6: 3D ROYAL SAPPHIRE (Cobalt Specular Depth & Alpine Ice)
+   ========================================================================== */
+.material-sapphire-glow {
+  color: #DBEAFE;
+  background: linear-gradient(180deg, #FFFFFF 0%, #BFDBFE 25%, #60A5FA 50%, #2563EB 75%, #1E3A8A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(255, 255, 255, 0.9))
+          drop-shadow(0 4px 8px rgba(37, 99, 235, 0.8))
+          drop-shadow(0 8px 16px rgba(30, 58, 138, 0.9))
+          drop-shadow(0 16px 30px rgba(0, 0, 0, 0.95));
+  text-shadow: 0 0 38px rgba(96, 165, 250, 0.7);
+  display: inline-block;
+}
+
+/* ==========================================================================
+   MATERIAL 7: 3D BURNISHED SUNSET AMBER (Warm Bronze & Fiery Dusk)
+   ========================================================================== */
+.material-sunset-amber {
+  color: #FFEDD5;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FED7AA 22%, #FB923C 50%, #EA580C 75%, #7C2D12 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(255, 255, 255, 0.8))
+          drop-shadow(0 4px 8px rgba(234, 88, 12, 0.8))
+          drop-shadow(0 8px 16px rgba(124, 45, 18, 0.92))
+          drop-shadow(0 16px 30px rgba(0, 0, 0, 0.95));
+  text-shadow: 0 0 38px rgba(251, 146, 60, 0.65);
+  display: inline-block;
+}
+
+/* ==========================================================================
+   MATERIAL 8: 3D IMPERIAL EMERALD (Gold-Rimmed Emerald Relief)
+   ========================================================================== */
+.material-emerald-gold,
+.monument-emerald-gold,
+.material-emerald-glow {
+  color: #10B981;
+  background: linear-gradient(180deg, #FFFFFF 0%, #A7F3D0 22%, #34D399 50%, #059669 75%, #064E3B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 2px #FDE047)
+          drop-shadow(0 2px 0 #D4AF37)
+          drop-shadow(0 4px 1px #854D0E)
+          drop-shadow(0 8px 16px rgba(6, 78, 59, 0.9))
+          drop-shadow(0 16px 30px rgba(0, 0, 0, 0.95));
+  text-shadow: 0 0 35px rgba(52, 211, 153, 0.65);
+  display: inline-block;
+}
+
+/* ==========================================================================
+   MATERIAL 9: 3D CRIMSON ROSE VELVET (Royal Darbar Velvet & Ruby Lustre)
+   ========================================================================== */
+.material-rose-velvet {
+  color: #FFE4E6;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FECDD3 20%, #FB7185 45%, #E11D48 70%, #9F1239 88%, #4C0519 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(255, 255, 255, 0.8))
+          drop-shadow(0 4px 8px rgba(225, 29, 72, 0.85))
+          drop-shadow(0 8px 16px rgba(76, 5, 25, 0.92))
+          drop-shadow(0 16px 30px rgba(0, 0, 0, 0.95));
+  text-shadow: 0 0 35px rgba(251, 113, 133, 0.55);
+  display: inline-block;
+}
+
+/* Backward compatibility fallbacks */
+.material-carved-wood {
+  color: #FED7AA;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FED7AA 22%, #FB923C 50%, #EA580C 75%, #7C2D12 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(255, 255, 255, 0.8))
+          drop-shadow(0 4px 8px rgba(234, 88, 12, 0.8))
+          drop-shadow(0 8px 16px rgba(124, 45, 18, 0.92))
+          drop-shadow(0 16px 30px rgba(0, 0, 0, 0.95));
+  display: inline-block;
+}
+
+.material-ivory-marble {
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E0E7FF 25%, #C7D2FE 50%, #818CF8 75%, #3730A3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(255, 255, 255, 0.85))
+          drop-shadow(0 4px 8px rgba(99, 102, 241, 0.75))
+          drop-shadow(0 8px 16px rgba(30, 27, 75, 0.9))
+          drop-shadow(0 16px 30px rgba(0, 0, 0, 0.95));
+  display: inline-block;
+}
+
+.material-engrave-dark {
+  color: #FFFFFF;
+  display: inline-block;
+}
+
+.material-engrave-light {
+  color: #1C1917;
+  display: inline-block;
+}
