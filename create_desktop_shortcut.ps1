@@ -1,8 +1,8 @@
 $WshShell = New-Object -ComObject WScript.Shell
 
 $desktop = [System.Environment]::GetFolderPath([System.Environment+SpecialFolder]::Desktop)
-$studioDir = "c:\Users\chkam\OneDrive\Desktop\Urdu_3D_Post_Studio"
-if (-not (Test-Path $studioDir)) {
+$studioDir = $PSScriptRoot
+if (-not $studioDir -or -not (Test-Path "$studioDir\launch_studio.bat")) {
     $studioDir = "$desktop\Urdu_3D_Post_Studio"
 }
 

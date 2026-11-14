@@ -16,9 +16,11 @@ if %errorlevel% equ 0 (
     exit /b
 )
 
-if exist "C:\Users\chkam\AppData\Local\Programs\Python\Python314\python.exe" (
-    "C:\Users\chkam\AppData\Local\Programs\Python\Python314\python.exe" "%~dp0launcher.py"
-    exit /b
+for /d %%D in ("%LOCALAPPDATA%\Programs\Python\Python3*") do (
+    if exist "%%~fD\python.exe" (
+        "%%~fD\python.exe" "%~dp0launcher.py"
+        exit /b
+    )
 )
 
 :: 2. Fallback to Chrome with allow-file-access flag
